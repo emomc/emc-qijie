@@ -1,0 +1,173 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:glass="using:LiquidGlassAvaloniaUI"
+        xmlns:models="using:EmcQijie.ViewModels"
+        x:Class="EmcQijie.Views.MainWindow"
+        x:DataType="models:GlassMaterial"
+        Title="EMC 启界" Width="1152" Height="632" MinWidth="880" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource CanvasBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="Microsoft YaHei UI, Segoe UI" FontSize="14">
+  <Grid ColumnDefinitions="198,*">
+    <Border Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource LineBrush}"
+            BorderThickness="0,0,1,0" Padding="18,24">
+      <StackPanel Spacing="28">
+        <StackPanel Orientation="Horizontal" Spacing="10" Margin="2,0,0,0">
+          <Border Width="36" Height="36" Background="#284965" BorderBrush="#6196AE"
+                  BorderThickness="1" CornerRadius="11">
+            <TextBlock Text="E" FontSize="21" FontWeight="SemiBold" Foreground="#C5F5FF"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <TextBlock Text="EMC 启界" FontWeight="SemiBold" FontSize="17" VerticalAlignment="Center" />
+        </StackPanel>
+        <StackPanel Spacing="5">
+          <RadioButton x:Name="OverviewNav" Classes="nav" GroupName="Shell" IsChecked="True"
+                       AutomationProperties.Name="工作台">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <PathIcon Width="16" Height="16"
+                        Data="M 2,2 L 9,2 9,9 2,9 Z M 11,2 L 18,2 18,9 11,9 Z M 2,11 L 9,11 9,18 2,18 Z M 11,11 L 18,11 18,18 11,18 Z" />
+              <TextBlock Text="工作台" />
+            </StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="MaterialNav" Classes="nav" GroupName="Shell"
+                       AutomationProperties.Name="材质调节">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <PathIcon Width="16" Height="16"
+                        Data="M 2,5 L 18,5 18,7 2,7 Z M 2,13 L 18,13 18,15 2,15 Z M 6,2 L 9,2 9,10 6,10 Z M 12,10 L 15,10 15,18 12,18 Z" />
+              <TextBlock Text="材质调节" />
+            </StackPanel>
+          </RadioButton>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="28,24,28,22" Spacing="20">
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <Panel>
+            <TextBlock Text="工作台" FontSize="26" FontWeight="SemiBold"
+                       IsVisible="{Binding #OverviewNav.IsChecked}" />
+            <TextBlock Text="材质调节" FontSize="26" FontWeight="SemiBold"
+                       IsVisible="{Binding #MaterialNav.IsChecked}" />
+          </Panel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+            <Ellipse Width="7" Height="7" Fill="{StaticResource AccentBrush}" />
+            <TextBlock Text="{Binding PresetName}" Classes="muted" />
+          </StackPanel>
+        </Grid>
+
+        <Border CornerRadius="20" BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+          <Border CornerRadius="19" ClipToBounds="True" Height="350" Background="#263B57">
+            <Grid ColumnDefinitions="*,*">
+              <Image Grid.ColumnSpan="2" Source="avares://EmcQijie/Assets/fjord.png" Stretch="UniformToFill"
+                     IsHitTestVisible="False" />
+              <Border Grid.ColumnSpan="2" IsHitTestVisible="False">
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                    <GradientStop Color="#F00B1428" Offset="0" />
+                    <GradientStop Color="#AF0B1428" Offset="0.33" />
+                    <GradientStop Color="#100B1428" Offset="0.73" />
+                    <GradientStop Color="#000B1428" Offset="1" />
+                  </LinearGradientBrush>
+                </Border.Background>
+              </Border>
+
+              <Canvas x:Name="LensField" Grid.ColumnSpan="2" ClipToBounds="True"
+                      SizeChanged="KeepLensInBounds">
+                <glass:LiquidGlassInteractiveSurface x:Name="Lens" Canvas.Right="60" Canvas.Top="86"
+                    Width="218" Height="166" CornerRadius="38" Cursor="Hand"
+                    RefractionAmount="{Binding RefractionAmount}" RefractionHeight="20"
+                    BlurRadius="{Binding BlurRadius}" ChromaticAberration="{Binding UseDispersion}"
+                    TintColor="#22407092" HighlightWidth="1.4" HighlightOpacity="0.78"
+                    PointerPressed="StartLensDrag" PointerMoved="MoveLens"
+                    PointerReleased="EndLensDrag" PointerCaptureLost="CancelLensDrag">
+                  <Border BorderBrush="#628FBBDE" BorderThickness="1" CornerRadius="38"
+                          Background="Transparent" />
+                </glass:LiquidGlassInteractiveSurface>
+              </Canvas>
+
+              <StackPanel Margin="28,0,0,0" Spacing="13" VerticalAlignment="Center"
+                          HorizontalAlignment="Left" glass:LiquidGlassBackdrop.IsExcludedFromCapture="True">
+                <TextBlock Text="液态玻璃" FontSize="43" FontWeight="SemiBold" Foreground="#FAFCFF" />
+                <TextBlock Text="拖动透镜，观察背景在边缘的折射与色散。" Foreground="#DAE7F7"
+                           TextWrapping="Wrap" MaxWidth="272" LineHeight="24" />
+                <Button Classes="action" Margin="0,7,0,0" Click="ShowMaterial"
+                        IsVisible="{Binding #OverviewNav.IsChecked}" Content="调节材质  →" />
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Border>
+
+        <StackPanel Spacing="10" IsVisible="{Binding #OverviewNav.IsChecked}">
+          <TextBlock Text="材质预设" FontSize="17" FontWeight="SemiBold" />
+          <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+            <Button Classes="preset" Click="ApplyClearPreset">
+              <Grid ColumnDefinitions="32,*" ColumnSpacing="10">
+                <Border Width="32" Height="32" CornerRadius="9" Background="#506D9A"
+                        BorderBrush="#A0C7F3" BorderThickness="1" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Spacing="3">
+                  <TextBlock Text="透亮" FontWeight="SemiBold" />
+                  <TextBlock Text="低模糊，清晰折射" FontSize="12" Classes="muted" />
+                </StackPanel>
+              </Grid>
+            </Button>
+            <Button Grid.Column="1" Classes="preset" Click="ApplyFrostedPreset">
+              <Grid ColumnDefinitions="32,*" ColumnSpacing="10">
+                <Border Width="32" Height="32" CornerRadius="9" Background="#768DAB"
+                        BorderBrush="#BCCADB" BorderThickness="1" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Spacing="3">
+                  <TextBlock Text="磨砂" FontWeight="SemiBold" />
+                  <TextBlock Text="柔化背景，保留轮廓" FontSize="12" Classes="muted" />
+                </StackPanel>
+              </Grid>
+            </Button>
+            <Button Grid.Column="2" Classes="preset" Click="ApplyPrismPreset">
+              <Grid ColumnDefinitions="32,*" ColumnSpacing="10">
+                <Border Width="32" Height="32" CornerRadius="9" BorderBrush="#ABCBF9"
+                        BorderThickness="1" VerticalAlignment="Center">
+                  <Border.Background>
+                    <LinearGradientBrush StartPoint="0%,100%" EndPoint="100%,0%">
+                      <GradientStop Color="#448795" Offset="0" />
+                      <GradientStop Color="#715CA2" Offset="0.65" />
+                      <GradientStop Color="#CE8CA8" Offset="1" />
+                    </LinearGradientBrush>
+                  </Border.Background>
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="3">
+                  <TextBlock Text="棱镜" FontWeight="SemiBold" />
+                  <TextBlock Text="加强折射与彩色边缘" FontSize="12" Classes="muted" />
+                </StackPanel>
+              </Grid>
+            </Button>
+          </Grid>
+        </StackPanel>
+
+        <Border Padding="14" Background="{StaticResource PanelBrush}" CornerRadius="12"
+                BorderThickness="1" BorderBrush="{StaticResource LineBrush}"
+                IsVisible="{Binding #MaterialNav.IsChecked}">
+          <Grid ColumnDefinitions="*,*,Auto,Auto" ColumnSpacing="16">
+            <StackPanel Spacing="4">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="折射强度" />
+                <TextBlock Grid.Column="1" Text="{Binding RefractionAmount, StringFormat='{}{0:0}'}" Classes="muted" />
+              </Grid>
+              <Slider Minimum="0" Maximum="60" TickFrequency="1" IsSnapToTickEnabled="True"
+                      Value="{Binding RefractionAmount, Mode=TwoWay}" AutomationProperties.Name="折射强度" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="4">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="模糊半径" />
+                <TextBlock Grid.Column="1" Text="{Binding BlurRadius, StringFormat='{}{0:0.0}'}" Classes="muted" />
+              </Grid>
+              <Slider Minimum="0" Maximum="20" TickFrequency="0.1" IsSnapToTickEnabled="True"
+                      Value="{Binding BlurRadius, Mode=TwoWay}" AutomationProperties.Name="模糊半径" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="2" OnContent="色散" OffContent="色散" VerticalAlignment="Center"
+                          IsChecked="{Binding UseDispersion, Mode=TwoWay}" AutomationProperties.Name="色散" />
+            <Button Grid.Column="3" Classes="action" VerticalAlignment="Center" Click="ApplyClearPreset" Content="重置" />
+          </Grid>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</Window>
